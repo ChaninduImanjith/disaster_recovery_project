@@ -1,0 +1,14 @@
+contact_id,area,service_type,agency_name,phone_number,availability,notes,source_id,effective_date,data_status
+EC-001,National,disaster_management,Disaster Management Centre (DMC) Emergency Hotline,117,24/7,National disaster reporting and coordination hotline,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-002,National,police_emergency,Sri Lanka Police Emergency,119,24/7,Immediate life safety and rescue coordination,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-003,National,ambulance_medical,Suwa Seriya Pre-Hospital Care Ambulance,1990,24/7,Free emergency medical ambulance service island-wide,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-004,National,fire_rescue,Fire and Rescue Services,110,24/7,Structural collapse and urban search-and-rescue support,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-005,Colombo,district_eoc,Colombo District Disaster Management Unit,011-2670002,24/7,Colombo district flood and relief coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-006,Ratnapura,district_eoc,Ratnapura District Disaster Management Unit,045-2222991,24/7,Ratnapura flood and landslide coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-007,Kegalle,district_eoc,Kegalle District Disaster Management Unit,035-2222843,24/7,Kegalle landslide and road clearance coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-008,Kalutara,district_eoc,Kalutara District Disaster Management Unit,034-2222235,24/7,Kalutara basin flood coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-009,Galle,district_eoc,Galle District Disaster Management Unit,091-2234265,24/7,Galle coastal and drainage emergency desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-010,Matara,district_eoc,Matara District Disaster Management Unit,041-2222235,24/7,Matara Nilwala basin emergency coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-011,Kandy,district_eoc,Kandy District Disaster Management Unit,081-2232445,24/7,Kandy hillside slope and road emergency desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-012,Nuwara Eliya,district_eoc,Nuwara Eliya District Disaster Management Unit,052-2222111,24/7,Nuwara Eliya landslide and mountain road desk,DR-004,2026-08-19,SUPPLIED-RECORD
+EC-013,Badulla,district_eoc,Badulla District Disaster Management Unit,055-2222235,24/7,Badulla highland slope emergency coordination desk,DR-004,2026-08-19,SUPPLIED-RECORD
