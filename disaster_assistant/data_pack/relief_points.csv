@@ -1,14 +1,14 @@
-relief_id,area,assistance_type,name,location_description,services,recorded_status,source_id,effective_date,data_status
-RP-001,Colombo,temporary_shelter,Colombo Community Relief Point A,Central municipal service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-002,Colombo,information_point,Colombo Assistance Information Point,North municipal service zone,incident information|referral guidance|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-003,Ratnapura,temporary_shelter,Ratnapura Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-004,Ratnapura,relief_supplies,Ratnapura Relief Supplies Point,South district service zone,drinking water|dry food|hygiene supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-005,Kegalle,temporary_shelter,Kegalle Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-006,Kegalle,first_aid_information,Kegalle First-Aid Support Point,East district service zone,basic first-aid information|referral guidance,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-007,Kalutara,temporary_shelter,Kalutara Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-008,Kalutara,relief_supplies,Kalutara Relief Supplies Point,South district service zone,drinking water|dry food|hygiene supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-009,Galle,temporary_shelter,Galle Community Relief Point A,North municipal service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-010,Matara,temporary_shelter,Matara Community Relief Point A,Central district service zone,temporary shelter|drinking water|dry food,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-011,Kandy,temporary_shelter,Kandy Community Relief Point A,Central municipal service zone,temporary shelter|drinking water|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-012,Nuwara Eliya,temporary_shelter,Nuwara Eliya Community Relief Point A,Central district service zone,temporary shelter|warm blankets|drinking water,listed,DR-003,2026-08-19,SUPPLIED-RECORD
-RP-013,Badulla,information_point,Badulla Assistance Information Point,Central district service zone,incident information|referral guidance|basic supplies,listed,DR-003,2026-08-19,SUPPLIED-RECORD
+relief_id,area,assistance_type,name,location_description,services,recorded_status,latitude,longitude,source_id,effective_date,data_status
+RP-001,Colombo,temporary_shelter,Colombo Community Relief Point A,Central municipal service zone,temporary shelter|drinking water|basic supplies,listed,6.9271,79.8612,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-002,Colombo,information_point,Colombo Assistance Information Point,North municipal service zone,incident information|referral guidance|basic supplies,listed,6.9497,79.8660,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-003,Ratnapura,temporary_shelter,Ratnapura Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,6.6828,80.3992,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-004,Ratnapura,relief_supplies,Ratnapura Relief Supplies Point,South district service zone,drinking water|dry food|hygiene supplies,listed,6.6650,80.4050,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-005,Kegalle,temporary_shelter,Kegalle Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,7.2513,80.3464,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-006,Kegalle,first_aid_information,Kegalle First-Aid Support Point,East district service zone,basic first-aid information|referral guidance,listed,7.2540,80.3620,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-007,Kalutara,temporary_shelter,Kalutara Community Relief Point A,Central district service zone,temporary shelter|drinking water|basic supplies,listed,6.5854,79.9607,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-008,Kalutara,relief_supplies,Kalutara Relief Supplies Point,South district service zone,drinking water|dry food|hygiene supplies,listed,6.5710,79.9680,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-009,Galle,temporary_shelter,Galle Community Relief Point A,North municipal service zone,temporary shelter|drinking water|basic supplies,listed,6.0535,80.2210,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-010,Matara,temporary_shelter,Matara Community Relief Point A,Central district service zone,temporary shelter|drinking water|dry food,listed,5.9549,80.5550,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-011,Kandy,temporary_shelter,Kandy Community Relief Point A,Central municipal service zone,temporary shelter|drinking water|basic supplies,listed,7.2906,80.6337,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-012,Nuwara Eliya,temporary_shelter,Nuwara Eliya Community Relief Point A,Central district service zone,temporary shelter|warm blankets|drinking water,listed,6.9497,80.7891,DR-003,2026-08-19,SUPPLIED-RECORD
+RP-013,Badulla,information_point,Badulla Assistance Information Point,Central district service zone,incident information|referral guidance|basic supplies,listed,6.9934,81.0550,DR-003,2026-08-19,SUPPLIED-RECORD
