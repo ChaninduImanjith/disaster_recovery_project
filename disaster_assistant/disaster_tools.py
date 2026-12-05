@@ -1,3 +1,5 @@
+import math
+
 from .config import SUPPORTED_INCIDENT_TYPES
 from .data_provider import get_active_provider
 from .localization import (
@@ -320,6 +322,132 @@ def lookup_relief_point(
     }
 
 
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Calculate great-circle distance in kilometers between two WGS84 coordinates."""
+    radius_km = 6371.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    d_phi = math.radians(lat2 - lat1)
+    d_lambda = math.radians(lon2 - lon1)
+    a = (
+        math.sin(d_phi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
+    )
+    return 2 * radius_km * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def find_nearest_relief_point(
+    latitude: float,
+    longitude: float,
+    assistance_type: str = "",
+    limit: int = 3,
+) -> dict:
+    """
+    Find the nearest supplied relief points to a given latitude/longitude.
+
+    Args:
+        latitude: User latitude in decimal degrees (e.g. 6.9271).
+        longitude: User longitude in decimal degrees (e.g. 79.8612).
+        assistance_type: Optional filter such as temporary_shelter.
+        limit: Maximum number of nearest relief points to return (1-10).
+
+    Returns:
+        Sorted nearest relief points with distance_km and provenance fields.
+    """
+    if not (-90.0 <= latitude <= 90.0) or not (-180.0 <= longitude <= 180.0):
+        return {
+            "status": "invalid_input",
+            "message": "Latitude must be in [-90, 90] and longitude in [-180, 180].",
+        }
+
+    records = _read_csv("relief_points.csv")
+    if assistance_type and assistance_type.strip():
+        normalized_type = normalize_token(assistance_type)
+        records = [
+            row for row in records
+            if normalize_token(row["assistance_type"]) == normalized_type
+        ]
+
+    if not records:
+        return {
+            "status": "not_found",
+            "message": f"No supplied relief points match assistance_type '{assistance_type}'.",
+        }
+
+    safe_limit = max(1, min(limit, 10))
+    ranked = []
+    for row in records:
+        try:
+            r_lat = float(row["latitude"])
+            r_lon = float(row["longitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        dist = round(_haversine_km(latitude, longitude, r_lat, r_lon), 2)
+        enriched = dict(row)
+        enriched["distance_km"] = dist
+        ranked.append(enriched)
+
+    ranked.sort(key=lambda item: item["distance_km"])
+    top_matches = ranked[:safe_limit]
+
+    if not top_matches:
+        return {
+            "status": "not_found",
+            "message": "No relief points with valid coordinates were found.",
+        }
+
+    return {
+        "status": "found",
+        "record": top_matches[0],
+        "records": top_matches,
+    }
+
+
+def lookup_emergency_contact(
+    area: str = "",
+    service_type: str = "",
+) -> dict:
+    """
+    Look up verified national and district emergency contacts from emergency_contacts.csv.
+
+    Args:
+        area: Optional district name (e.g. Colombo) or 'National'.
+        service_type: Optional service type (e.g. disaster_management,
+            police_emergency, ambulance_medical, fire_rescue, district_eoc).
+
+    Returns:
+        Matching emergency contact records including national hotlines.
+    """
+    records = _read_csv("emergency_contacts.csv")
+
+    if area and area.strip():
+        normalized_area = normalize_area(area)
+        matches = [
+            row for row in records
+            if normalize_area(row["area"]) in (normalized_area, "national")
+        ]
+    else:
+        matches = records
+
+    if service_type and service_type.strip():
+        normalized_service = normalize_token(service_type)
+        matches = [
+            row for row in matches
+            if normalize_token(row["service_type"]) == normalized_service
+        ]
+
+    if not matches:
+        return {
+            "status": "not_found",
+            "message": "No supplied emergency contact matched the given filter.",
+        }
+
+    return {
+        "status": "found",
+        "record": matches[0],
+        "records": matches,
+    }
+
+
 def route_request(user_message: str) -> dict:
     """
     Determine which workflow should handle the user's request.
@@ -395,6 +523,14 @@ def route_request(user_message: str) -> dict:
         "first aid",
         "first_aid_information",
         "drinking water",
+        "nearest shelter",
+        "closest shelter",
+        "emergency contact",
+        "hotline",
+        "helpline",
+        "117",
+        "119",
+        "1990",
     )
 
     incident_terms = (
