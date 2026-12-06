@@ -1,20 +1,20 @@
-import csv
-
-from .config import DATA_DIR, SUPPORTED_INCIDENT_TYPES
+from .config import SUPPORTED_INCIDENT_TYPES
+from .data_provider import get_active_provider
 from .localization import (
     contains_term,
     expand_localized_terms,
     normalize_area,
     normalize_token,
+    suggest_closest_area,
 )
+from .logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 def _read_csv(filename: str) -> list[dict]:
-    """Read a CSV file from the supplied data pack."""
-    file_path = DATA_DIR / filename
-
-    with file_path.open("r", encoding="utf-8-sig", newline="") as file:
-        return list(csv.DictReader(file))
+    """Read records from the active data provider."""
+    return get_active_provider().load_records(filename)
 
 
 def classify_issue(description: str) -> dict:
@@ -50,6 +50,7 @@ def classify_issue(description: str) -> dict:
         ]
 
         if matched_keywords:
+            logger.debug("Classified issue as %s (%s)", rule["category"], rule["rule_id"])
             return {
                 "status": "found",
                 "rule_id": rule["rule_id"],
@@ -78,8 +79,9 @@ def lookup_incident(area: str, incident_type: str = "") -> dict:
             landslide, or blocked_route.
 
     Returns:
-        A matching incident record, a clarification result when
-        more than one incident is possible, or a not-found result.
+        Matching incident record(s), a clarification result when
+        more than one incident type is possible, or a not-found result
+        (with a fuzzy area suggestion if applicable).
     """
     if not area or not area.strip():
         return {
@@ -96,10 +98,16 @@ def lookup_incident(area: str, incident_type: str = "") -> dict:
     ]
 
     if not area_matches:
-        return {
+        known_areas = sorted({row["area"] for row in records})
+        suggestion = suggest_closest_area(area, known_areas)
+        result: dict = {
             "status": "not_found",
             "message": f"No supplied incident record was found for area '{area}'.",
         }
+        if suggestion:
+            result["suggested_area"] = suggestion
+            result["message"] += f" Did you mean '{suggestion}'?"
+        return result
 
     if incident_type and incident_type.strip():
         normalized_type = normalize_token(incident_type)
@@ -121,6 +129,7 @@ def lookup_incident(area: str, incident_type: str = "") -> dict:
         return {
             "status": "found",
             "record": matches[0],
+            "records": matches,
         }
 
     incident_types = sorted(
@@ -138,6 +147,7 @@ def lookup_incident(area: str, incident_type: str = "") -> dict:
     return {
         "status": "found",
         "record": area_matches[0],
+        "records": area_matches,
     }
 
 
@@ -201,6 +211,7 @@ def lookup_safety_guidance(
         return {
             "status": "found",
             "record": matches[0],
+            "records": matches,
         }
 
     priorities = sorted(
@@ -221,6 +232,7 @@ def lookup_safety_guidance(
     return {
         "status": "found",
         "record": type_matches[0],
+        "records": type_matches,
     }
 
 
@@ -237,7 +249,7 @@ def lookup_relief_point(
             temporary_shelter, information_point, or relief_supplies.
 
     Returns:
-        A matching relief point, a clarification result when
+        Matching relief point(s), a clarification result when
         multiple choices exist, or a not-found result.
     """
     if not area or not area.strip():
@@ -255,10 +267,16 @@ def lookup_relief_point(
     ]
 
     if not area_matches:
-        return {
+        known_areas = sorted({row["area"] for row in records})
+        suggestion = suggest_closest_area(area, known_areas)
+        result: dict = {
             "status": "not_found",
             "message": f"No supplied relief point was found for area '{area}'.",
         }
+        if suggestion:
+            result["suggested_area"] = suggestion
+            result["message"] += f" Did you mean '{suggestion}'?"
+        return result
 
     if assistance_type and assistance_type.strip():
         normalized_type = normalize_token(assistance_type)
@@ -280,6 +298,7 @@ def lookup_relief_point(
         return {
             "status": "found",
             "record": matches[0],
+            "records": matches,
         }
 
     assistance_types = sorted(
@@ -297,6 +316,7 @@ def lookup_relief_point(
     return {
         "status": "found",
         "record": area_matches[0],
+        "records": area_matches,
     }
 
 
@@ -332,6 +352,7 @@ def route_request(user_message: str) -> dict:
     )
 
     if any(contains_term(text, term) for term in unsupported_action_terms):
+        logger.info("Routed request to unsupported_request")
         return {
             "status": "unsupported",
             "route": "unsupported_request",
@@ -384,8 +405,6 @@ def route_request(user_message: str) -> dict:
 
     normalized_message = normalize_token(user_message)
 
-    # A short incident-type-only message is treated as the answer
-    # to a previous clarification question.
     if normalized_message in set(SUPPORTED_INCIDENT_TYPES):
         return {
             "status": "found",
@@ -410,47 +429,36 @@ def route_request(user_message: str) -> dict:
     )
 
     if has_relief_request and (has_explicit_incident or has_immediate_danger):
-        return {
-            "status": "found",
-            "route": "parallel_incident_relief_workflow",
-            "reason": (
-                "The request contains both explicit incident "
-                "information and relief/assistance information."
-            ),
-        }
+        route = "parallel_incident_relief_workflow"
+        reason = (
+            "The request contains both explicit incident "
+            "information and relief/assistance information."
+        )
+    elif has_relief_request and not has_incident_request:
+        route = "relief_lookup_workflow"
+        reason = (
+            "The user is requesting relief, shelter, or assistance "
+            "point information."
+        )
+    elif has_immediate_danger or has_explicit_incident:
+        route = "sequential_incident_workflow"
+        reason = (
+            "The incident type or immediate danger indicator is "
+            "explicitly stated."
+        )
+    elif has_incident_request:
+        route = "clarification_loop_workflow"
+        reason = (
+            "The user asks for incident information without "
+            "providing an explicit incident type."
+        )
+    else:
+        route = "clarification_loop_workflow"
+        reason = "The request requires clarification before lookup."
 
-    if has_relief_request and not has_incident_request:
-        return {
-            "status": "found",
-            "route": "relief_lookup_workflow",
-            "reason": (
-                "The user is requesting relief, shelter, or assistance "
-                "point information."
-            ),
-        }
-
-    if has_immediate_danger or has_explicit_incident:
-        return {
-            "status": "found",
-            "route": "sequential_incident_workflow",
-            "reason": (
-                "The incident type or immediate danger indicator is "
-                "explicitly stated."
-            ),
-        }
-
-    if has_incident_request:
-        return {
-            "status": "found",
-            "route": "clarification_loop_workflow",
-            "reason": (
-                "The user asks for incident information without "
-                "providing an explicit incident type."
-            ),
-        }
-
+    logger.info("Routed request to %s", route)
     return {
         "status": "found",
-        "route": "clarification_loop_workflow",
-        "reason": "The request requires clarification before lookup.",
+        "route": route,
+        "reason": reason,
     }
