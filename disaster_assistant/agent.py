@@ -80,7 +80,12 @@ Never claim access to live emergency, police, hospital, weather,
 road-authority, evacuation, or shelter systems.
 
 For a simple greeting only, you may briefly explain that you can help
-with supplied disaster records for Colombo, Ratnapura, and Kegalle.
+with supplied disaster records for Colombo, Ratnapura, Kegalle, Kalutara,
+Galle, Matara, Kandy, Nuwara Eliya, and Badulla.
+
+LANGUAGE RULE:
+Respond in the same language the user used (English, Sinhala, or Tamil),
+while keeping all record IDs, source_id, effective_date, and data_status exact.
 """,
     tools=[
         route_request,
