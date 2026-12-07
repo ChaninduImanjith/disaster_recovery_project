@@ -4,6 +4,8 @@ from google.adk.tools.get_user_choice_tool import get_user_choice
 
 from .config import PRIMARY_MODEL, SECONDARY_MODEL
 from .disaster_tools import (
+    find_nearest_relief_point,
+    lookup_emergency_contact,
     lookup_relief_point,
     lookup_safety_guidance,
 )
@@ -61,6 +63,8 @@ keeping all IDs, source_id, effective_date, and data_status exact.
 """,
     tools=[
         lookup_relief_point,
+        find_nearest_relief_point,
+        lookup_emergency_contact,
         lookup_safety_guidance,
         get_user_choice,
     ],
