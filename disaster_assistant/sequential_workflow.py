@@ -1,14 +1,12 @@
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.agents.sequential_agent import SequentialAgent
 
+from .config import PRIMARY_MODEL, SECONDARY_MODEL
 from .disaster_tools import (
     classify_issue,
     lookup_incident,
     lookup_safety_guidance,
 )
-
-PRIMARY_MODEL = "gemini-3.5-flash-lite"
-SECONDARY_MODEL = "gemini-3.5-flash-lite"
 
 
 # ---------------------------------------------------------
