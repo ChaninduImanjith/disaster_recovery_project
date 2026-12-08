@@ -26,10 +26,8 @@ Identify:
 - problem description
 - requested information
 
-Supported areas are:
-- Colombo
-- Ratnapura
-- Kegalle
+Supported areas include:
+- Colombo, Ratnapura, Kegalle, Kalutara, Galle, Matara, Kandy, Nuwara Eliya, Badulla
 
 Do not invent missing information.
 
@@ -180,6 +178,9 @@ give a clear not-found result.
 
 Do not add phone numbers, websites, locations, safety instructions,
 or other facts that were not returned by the supplied tools.
+
+Respond in the same language the user used (English, Sinhala, or Tamil),
+keeping all IDs, source_id, effective_date, and data_status exact.
 """,
     tools=[lookup_safety_guidance],
     output_key="sequential_response",
