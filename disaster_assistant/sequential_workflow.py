@@ -4,6 +4,7 @@ from google.adk.agents.sequential_agent import SequentialAgent
 from .config import PRIMARY_MODEL, SECONDARY_MODEL
 from .disaster_tools import (
     classify_issue,
+    lookup_emergency_contact,
     lookup_incident,
     lookup_safety_guidance,
 )
@@ -182,7 +183,7 @@ or other facts that were not returned by the supplied tools.
 Respond in the same language the user used (English, Sinhala, or Tamil),
 keeping all IDs, source_id, effective_date, and data_status exact.
 """,
-    tools=[lookup_safety_guidance],
+    tools=[lookup_safety_guidance, lookup_emergency_contact],
     output_key="sequential_response",
 )
 
