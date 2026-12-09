@@ -123,6 +123,8 @@ Relief branch result:
    or live shelter-capacity information.
 6. If either branch returned needs_clarification or not_found, present that clearly
    without guessing.
+7. Respond in the same language the user used (English, Sinhala, or Tamil),
+   keeping all IDs, source_id, effective_date, and data_status exact.
 """,
     tools=[lookup_safety_guidance],
     output_key="parallel_final_response",
