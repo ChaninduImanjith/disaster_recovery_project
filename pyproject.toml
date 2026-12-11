@@ -12,11 +12,15 @@ dependencies = [
     "google-adk>=2.9.2",
     "google-genai>=2.24.0",
     "python-dotenv>=1.2.3",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.27.0",
 ]
 
 [tool.setuptools.packages.find]
-include = ["disaster_assistant*"]
+include = ["disaster_assistant*", "api*"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+
