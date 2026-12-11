@@ -19,10 +19,8 @@ relief_lookup_agent = LlmAgent(
     instruction="""
 You are the relief-point lookup stage for the Sri Lanka Disaster Recovery Assistant.
 
-Supported areas are:
-- Colombo
-- Ratnapura
-- Kegalle
+Supported areas include:
+- Colombo, Ratnapura, Kegalle, Kalutara, Galle, Matara, Kandy, Nuwara Eliya, Badulla
 
 PROCESS:
 
@@ -58,6 +56,8 @@ PROCESS:
    - clearly report that no supplied relief point was found for that request.
 
 Never invent phone numbers, addresses, capacities, or live shelter status.
+Respond in the same language the user used (English, Sinhala, or Tamil),
+keeping all IDs, source_id, effective_date, and data_status exact.
 """,
     tools=[
         lookup_relief_point,
@@ -79,3 +79,4 @@ relief_lookup_workflow = SequentialAgent(
         relief_lookup_agent,
     ],
 )
+
