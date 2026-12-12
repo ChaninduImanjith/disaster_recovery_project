@@ -1,17 +1,18 @@
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.agents.parallel_agent import ParallelAgent
+from google.adk.agents.sequential_agent import SequentialAgent
 
+from .config import PRIMARY_MODEL, SECONDARY_MODEL
 from .disaster_tools import (
     lookup_incident,
     lookup_relief_point,
+    lookup_safety_guidance,
 )
-
-MODEL = "gemini-3.5-flash-lite"
 
 
 parallel_incident_agent = LlmAgent(
     name="parallel_incident_agent",
-    model=MODEL,
+    model=SECONDARY_MODEL,
     description="Looks up the supplied incident record independently.",
     instruction="""
 You are the incident branch of a parallel disaster-information workflow.
@@ -48,7 +49,7 @@ Do not add general or live disaster information.
 
 parallel_relief_agent = LlmAgent(
     name="parallel_relief_agent",
-    model=MODEL,
+    model=SECONDARY_MODEL,
     description="Looks up the supplied relief-point record independently.",
     instruction="""
 You are the relief branch of a parallel disaster-information workflow.
@@ -85,14 +86,57 @@ that were not returned by the supplied tool.
 )
 
 
-parallel_incident_relief_workflow = ParallelAgent(
-    name="parallel_incident_relief_workflow",
+parallel_lookup_branches = ParallelAgent(
+    name="parallel_lookup_branches",
     description=(
         "Runs incident and relief-point lookups independently "
-        "for a combined information request."
+        "in parallel."
     ),
     sub_agents=[
         parallel_incident_agent,
         parallel_relief_agent,
+    ],
+)
+
+
+parallel_response_agent = LlmAgent(
+    name="parallel_response_agent",
+    model=PRIMARY_MODEL,
+    description="Synthesizes parallel incident and relief results with matching safety guidance.",
+    instruction="""
+You are the final synthesis stage of the parallel incident and relief workflow.
+
+Incident branch result:
+{parallel_incident_result}
+
+Relief branch result:
+{parallel_relief_result}
+
+1. If the incident branch returned a found incident with incident_type and priority,
+   call lookup_safety_guidance with that incident_type and priority.
+2. If the relief branch returned a found relief point, also call lookup_safety_guidance
+   with incident_type="relief_request" and priority="normal".
+3. Combine the incident status, relief point details, and matching safety guidance
+   (including what to avoid and escalation notes) into one clear response.
+4. Preserve all source_id, effective_date, and data_status values from the tools.
+5. Clearly state that these are supplied assignment records, not live disaster
+   or live shelter-capacity information.
+6. If either branch returned needs_clarification or not_found, present that clearly
+   without guessing.
+""",
+    tools=[lookup_safety_guidance],
+    output_key="parallel_final_response",
+)
+
+
+parallel_incident_relief_workflow = SequentialAgent(
+    name="parallel_incident_relief_workflow",
+    description=(
+        "Runs incident and relief-point lookups in parallel, then synthesizes "
+        "both results with matching safety guidance."
+    ),
+    sub_agents=[
+        parallel_lookup_branches,
+        parallel_response_agent,
     ],
 )
