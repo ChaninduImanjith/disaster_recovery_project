@@ -5,3 +5,11 @@ INC-003,Ratnapura,flood,warning_recorded,critical,River-level rise and household
 INC-004,Ratnapura,landslide,watch_recorded,critical,Slope-instability indicators recorded near a hillside access area,2026-08-19T15:30,DR-001,2026-08-19,SUPPLIED-RECORD
 INC-005,Kegalle,landslide,restricted_area,critical,Slope movement recorded with local access restrictions,2026-08-19T16:30,DR-001,2026-08-19,SUPPLIED-RECORD
 INC-006,Kegalle,blocked_route,closed_recorded,urgent,Debris recorded as obstructing a local access road,2026-08-19T17:15,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-007,Kalutara,flood,warning_recorded,critical,Kalu Ganga low-lying basin overflow recorded near access roads,2026-08-19T17:30,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-008,Kalutara,blocked_route,restricted,urgent,Submerged approach road recorded near district bridge crossing,2026-08-19T17:45,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-009,Galle,flood,monitoring,high,Localized drainage overflow recorded in low-lying coastal wards,2026-08-19T16:45,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-010,Matara,flood,warning_recorded,critical,Nilwala basin surface flooding recorded near riverside access routes,2026-08-19T17:20,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-011,Kandy,landslide,watch_recorded,critical,Hillside soil saturation and minor rockfall recorded along upper road,2026-08-19T16:10,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-012,Nuwara Eliya,landslide,restricted_area,critical,Slope instability and earth slip recorded near estate access corridor,2026-08-19T16:50,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-013,Nuwara Eliya,blocked_route,closed_recorded,urgent,Fallen embankment debris recorded as blocking mountain connector road,2026-08-19T17:05,DR-001,2026-08-19,SUPPLIED-RECORD
+INC-014,Badulla,landslide,watch_recorded,critical,Ground cracks and slope runoff recorded near hillside settlement,2026-08-19T16:25,DR-001,2026-08-19,SUPPLIED-RECORD
