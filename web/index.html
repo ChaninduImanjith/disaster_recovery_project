@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Lanka Disaster Recovery Operations Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">SL-DR</div>
+      <div>
+        <h1>Sri Lanka Disaster Recovery Operations</h1>
+        <p class="subtitle">Grounded Multi-Agent Incident, Safety &amp; Relief Coordination</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="dataset-pill" id="datasetStatusPill">SUPPLIED-RECORD • 2026-08-19</span>
+      <button class="btn btn-secondary" id="themeToggle" type="button" aria-label="Toggle color theme">Light Mode</button>
+    </div>
+  </header>
+
+  <section class="hotline-strip" aria-label="National Emergency Hotlines">
+    <span class="hotline-label">24/7 National Hotlines:</span>
+    <a class="hotline-chip critical" href="tel:117"><strong>117</strong> DMC</a>
+    <a class="hotline-chip urgent" href="tel:119"><strong>119</strong> Police</a>
+    <a class="hotline-chip high" href="tel:1990"><strong>1990</strong> Ambulance</a>
+    <a class="hotline-chip normal" href="tel:110"><strong>110</strong> Fire &amp; Rescue</a>
+    <span class="disclaimer-note">Supplied assignment records — not a live real-time emergency feed.</span>
+  </section>
+
+  <main class="dashboard-grid">
+    <!-- KPI Row -->
+    <section class="kpi-row" aria-label="Key Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Recorded Incidents</span>
+        <strong class="kpi-value" id="kpiIncidents">--</strong>
+      </article>
+      <article class="kpi-card kpi-critical">
+        <span class="kpi-label">Critical Alerts</span>
+        <strong class="kpi-value" id="kpiCritical">--</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Relief Shelters</span>
+        <strong class="kpi-value" id="kpiShelters">--</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Districts Covered</span>
+        <strong class="kpi-value" id="kpiDistricts">--</strong>
+      </article>
+    </section>
+
+    <!-- Left Column: Map + Nearest Shelter + Incidents -->
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Relief &amp; Geolocation Map</h2>
+          <p class="panel-sub">Click anywhere on the map or use GPS to find the nearest relief shelters.</p>
+        </div>
+        <div class="map-controls">
+          <button class="btn btn-primary" id="locateBtn" type="button">Find Nearest to My GPS</button>
+        </div>
+      </div>
+      <div id="map" class="map-container" role="region" aria-label="Sri Lanka Relief Points Map"></div>
+      <div id="nearestResults" class="nearest-results" hidden>
+        <h3>Nearest Relief Points</h3>
+        <div id="nearestList" class="cards-stack"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Grounded Assistant Chat -->
+    <section class="panel chat-panel" aria-label="Grounded Disaster Assistant">
+      <div class="panel-header">
+        <div>
+          <h2>Grounded AI Assistant</h2>
+          <p class="panel-sub">Supports English, Sinhala (සිංහල), and Tamil (தமிழ்)</p>
+        </div>
+      </div>
+      <div class="quick-prompts">
+        <button class="chip-btn" data-query="What is the flood status in Colombo?" type="button">Colombo Flood</button>
+        <button class="chip-btn" data-query="Is there a flood in Ratnapura and where is a shelter?" type="button">Ratnapura + Shelter</button>
+        <button class="chip-btn" data-query="මහනුවර නායයෑම තත්ත්වය කොහොමද?" type="button">මහනුවර (සිංහල)</button>
+        <button class="chip-btn" data-query="Where can I find relief supplies in Kalutara?" type="button">Kalutara Relief</button>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite">
+        <div class="chat-msg bot">
+          <div class="msg-meta">System • Grounded</div>
+          <p>Ask about incident status, safety guidance, nearest shelters, or emergency contacts across 9 Sri Lankan districts.</p>
+        </div>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Ask about floods, landslides, shelters, or hotlines..." required autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- Bottom Left: Filterable Incidents -->
+    <section class="panel incidents-panel">
+      <div class="panel-header">
+        <h2>Incident Status Feed</h2>
+        <div class="filters">
+          <select id="areaFilter" aria-label="Filter by district">
+            <option value="">All Districts</option>
+          </select>
+          <select id="priorityFilter" aria-label="Filter by priority">
+            <option value="">All Priorities</option>
+            <option value="critical">Critical</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div id="incidentsList" class="cards-stack"></div>
+    </section>
+
+    <!-- Bottom Right: District Emergency Contacts -->
+    <section class="panel contacts-panel">
+      <div class="panel-header">
+        <h2>Emergency Contacts Directory</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Agency</th>
+              <th>Phone</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody id="contactsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
