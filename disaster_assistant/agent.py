@@ -1,13 +1,15 @@
 from google.adk.agents.llm_agent import LlmAgent
 
+from .config import PRIMARY_MODEL
 from .sequential_workflow import sequential_incident_workflow
 from .parallel_workflow import parallel_incident_relief_workflow
 from .loop_workflow import clarification_loop_workflow
+from .relief_workflow import relief_lookup_workflow
 from .disaster_tools import route_request
 
 
 root_agent = LlmAgent(
-    model="gemini-3.5-flash-lite",
+    model=PRIMARY_MODEL,
     name="root_agent",
     description=(
         "Root coordinator for the Sri Lanka Flood, Landslide "
@@ -42,6 +44,10 @@ ROUTE RULES:
 - If route_request returns:
   parallel_incident_relief_workflow
   you MUST transfer to parallel_incident_relief_workflow.
+
+- If route_request returns:
+  relief_lookup_workflow
+  you MUST transfer to relief_lookup_workflow.
 
 - If route_request returns:
   unsupported_request
@@ -83,5 +89,6 @@ with supplied disaster records for Colombo, Ratnapura, and Kegalle.
         sequential_incident_workflow,
         parallel_incident_relief_workflow,
         clarification_loop_workflow,
+        relief_lookup_workflow,
     ],
 )
