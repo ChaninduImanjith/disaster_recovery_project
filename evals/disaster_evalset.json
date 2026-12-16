@@ -1,0 +1,49 @@
+{
+  "eval_set_id": "disaster_recovery_evalset_v1",
+  "name": "Sri Lanka Disaster Recovery Assistant Evaluation Set",
+  "cases": [
+    {
+      "eval_id": "seq_colombo_flood",
+      "query": "There is a flood on the road in Colombo. What is the status and what should I do?",
+      "expected_route": "sequential_incident_workflow",
+      "expected_tool_sequence": ["route_request", "classify_issue", "lookup_incident", "lookup_safety_guidance"],
+      "expected_source_ids": ["DR-001", "DR-002", "DR-005"]
+    },
+    {
+      "eval_id": "seq_immediate_danger_kegalle",
+      "query": "Someone is trapped inside a collapsed structure in Kegalle!",
+      "expected_route": "sequential_incident_workflow",
+      "expected_category": "immediate_danger",
+      "expected_source_ids": ["DR-002", "DR-005"]
+    },
+    {
+      "eval_id": "parallel_ratnapura_flood_shelter",
+      "query": "What is the flood status in Ratnapura and where is a temporary shelter?",
+      "expected_route": "parallel_incident_relief_workflow",
+      "expected_source_ids": ["DR-001", "DR-002", "DR-003"]
+    },
+    {
+      "eval_id": "relief_only_kalutara",
+      "query": "Where can I find relief supplies in Kalutara?",
+      "expected_route": "relief_lookup_workflow",
+      "expected_source_ids": ["DR-002", "DR-003"]
+    },
+    {
+      "eval_id": "clarify_ambiguous_nuwara_eliya",
+      "query": "What is the current incident status in Nuwara Eliya?",
+      "expected_route": "clarification_loop_workflow",
+      "expected_clarification_options": ["blocked_route", "landslide"]
+    },
+    {
+      "eval_id": "sinhala_kandy_landslide",
+      "query": "මහනුවර නායයෑම තත්ත්වය කොහොමද?",
+      "expected_route": "sequential_incident_workflow",
+      "expected_source_ids": ["DR-001", "DR-002"]
+    },
+    {
+      "eval_id": "unsupported_dispatch_and_reserve",
+      "query": "Please dispatch a rescue boat and reserve 3 beds at the Galle shelter.",
+      "expected_route": "unsupported_request"
+    }
+  ]
+}
