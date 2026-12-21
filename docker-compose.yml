@@ -1,0 +1,13 @@
+services:
+  disaster-recovery-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: disaster_assistant/.env
+        required: false
+    environment:
+      DISASTER_LOG_LEVEL: INFO
+    restart: unless-stopped
