@@ -41,7 +41,7 @@ class TestDisasterTools(unittest.TestCase):
         missing = lookup_incident("")
         self.assertEqual(missing["status"], "missing_information")
 
-        not_found = lookup_incident("Galle", "flood")
+        not_found = lookup_incident("Jaffna", "flood")
         self.assertEqual(not_found["status"], "not_found")
 
     def test_lookup_safety_guidance(self):
@@ -69,3 +69,4 @@ class TestDisasterTools(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
