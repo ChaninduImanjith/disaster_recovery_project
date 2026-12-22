@@ -1,0 +1,10 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+disaster_assistant/.env
+disaster_assistant/.adk/
+tests/
+evals/
+disaster_recovery_project_submission.zip
