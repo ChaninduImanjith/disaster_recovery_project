@@ -1,6 +1,6 @@
 # Sri Lanka Disaster Recovery Assistant
 
-An intelligent, multi-agent conversational assistant designed to deliver factual, grounded incident updates, official safety guidance, and relief point information for disaster-affected regions in Sri Lanka (specifically **Colombo**, **Ratnapura**, and **Kegalle**).
+An intelligent, multi-agent conversational assistant designed to deliver factual, grounded incident updates, official safety guidance, and relief point information for disaster-affected regions in Sri Lanka (covering **Colombo**, **Ratnapura**, **Kegalle**, **Kalutara**, **Galle**, **Matara**, **Kandy**, **Nuwara Eliya**, and **Badulla**).
 
 Built with the **Google Agent Development Kit (`google-adk`)** and powered by Google Gemini (`gemini-3.5-flash-lite`), this system showcases advanced agent orchestration patterns—including **Sequential Pipelines**, **Parallel Execution**, and **Iterative Clarification Loops**—combined with deterministic tool calling and strict Responsible AI safety boundaries.
 
@@ -43,7 +43,9 @@ During severe weather events (monsoons, floods, and landslides), communities req
 
 ## Key Features
 
-- **Geographic Coverage**: Specialized data records for **Colombo**, **Ratnapura**, and **Kegalle**.
+- **Geographic Coverage**: Specialized data records for **Colombo**, **Ratnapura**, **Kegalle**, **Kalutara**, **Galle**, **Matara**, **Kandy**, **Nuwara Eliya**, and **Badulla**.
+- **Multilingual Support**: Supports English, Sinhala, Tamil, and transliterated Singlish/Tanglish queries with fuzzy area typo suggestions.
+- **Pluggable Data Layer**: Abstracted `DataProvider` (`CsvDataProvider` default) with structured logging (`logging_config.py`).
 - **Incident Tracking**: Status records for `flood`, `landslide`, and `blocked_route` events.
 - **Relief & Shelter Locating**: Identification of community relief centers, temporary shelters, information points, and first-aid support.
 - **Multi-Stage Incident Processing**: Automated intake parsing, rule-based issue classification, incident status lookup, and matching safety recommendations.
@@ -215,7 +217,10 @@ disaster_recovery_project/
 │   ├── test_disaster_tools.py       # Tool lookup & classification checks
 │   ├── test_routing.py              # Deterministic routing & edge-case checks
 │   └── test_workflows.py            # Agent & workflow wiring checks
-├── .gitignore                       # Git ignore configuration
+├── .github/workflows/ci.yml         # Automated GitHub Actions CI test pipeline
+├── evals/                           # ADK evaluation dataset
+│   └── disaster_evalset.json        # End-to-end routing and provenance eval cases
+├── pyproject.toml                   # Project packaging and Ruff configuration
 ├── requirements.txt                 # Project dependencies
 └── README.md                        # Documentation
 ```
