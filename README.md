@@ -217,6 +217,16 @@ disaster_recovery_project/
 │   ├── test_disaster_tools.py       # Tool lookup & classification checks
 │   ├── test_routing.py              # Deterministic routing & edge-case checks
 │   └── test_workflows.py            # Agent & workflow wiring checks
+├── api/                             # FastAPI backend & REST endpoints
+│   ├── __init__.py
+│   ├── main.py                      # API routes & static dashboard server
+│   └── schemas.py                   # Pydantic request/response models
+├── web/                             # Responsive Operations Dashboard UI
+│   ├── index.html                   # Dashboard layout & Leaflet map
+│   ├── styles.css                   # Dark/Light theme & responsive styles
+│   └── app.js                       # Interactive map, GPS lookup & chat client
+├── Dockerfile                       # Production container image
+├── docker-compose.yml               # Local container orchestration
 ├── .github/workflows/ci.yml         # Automated GitHub Actions CI test pipeline
 ├── evals/                           # ADK evaluation dataset
 │   └── disaster_evalset.json        # End-to-end routing and provenance eval cases
@@ -291,9 +301,21 @@ adk run disaster_assistant "What is the recorded flood status in Colombo?"
 ```
 
 ### 4. Running Automated Tests
-Run the unit test suite using Python's built-in `unittest` runner:
+Run the unit and FastAPI integration test suite:
 ```bash
 python -m unittest discover -s tests -v
+```
+
+### 5. Web Operations Dashboard & FastAPI Server
+Launch the production web dashboard and REST API locally:
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+Open `http://127.0.0.1:8000` for the interactive map, nearest-shelter geolocation, emergency hotline directory, and grounded assistant chat.
+
+### 6. Docker Deployment
+```bash
+docker compose up --build
 ```
 
 ---
