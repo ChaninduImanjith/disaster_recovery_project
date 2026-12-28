@@ -63,8 +63,9 @@ flowchart TD
     
     RootAgent -->|Calls| RouteTool[route_request<br/><i>disaster_tools.py</i>]
     
-    RouteTool -->|Explicit Incident Stated| SeqFlow[Sequential Workflow<br/><i>sequential_incident_workflow</i>]
-    RouteTool -->|Incident + Relief Requested| ParFlow[Parallel Workflow<br/><i>parallel_incident_relief_workflow</i>]
+    RouteTool -->|Explicit Incident / Danger| SeqFlow[Sequential Workflow<br/><i>sequential_incident_workflow</i>]
+    RouteTool -->|Incident + Relief Requested| ParFlow[Parallel + Synthesis Workflow<br/><i>parallel_incident_relief_workflow</i>]
+    RouteTool -->|Relief / Shelter Only| RelFlow[Relief Lookup Workflow<br/><i>relief_lookup_workflow</i>]
     RouteTool -->|Ambiguous / Missing Incident Type| LoopFlow[Clarification Loop<br/><i>clarification_loop_workflow</i>]
     RouteTool -->|Booking / Dispatch / Payment| Refusal[Safe Refusal Response]
 
@@ -78,6 +79,12 @@ flowchart TD
     subgraph Parallel Branches
         ParFlow --> BranchA[Parallel Incident Agent]
         ParFlow --> BranchB[Parallel Relief Agent]
+        BranchA --> ParSynth[Parallel Response Synthesizer]
+        BranchB --> ParSynth
+    end
+
+    subgraph Relief Lookup
+        RelFlow --> RelAgent[Relief Lookup Agent]
     end
 
     subgraph Disambiguation Loop
@@ -120,6 +127,12 @@ flowchart TD
 - **Workflow Mechanics**:
   1. **`clarification_agent`**: Calls `lookup_incident(area)`. When the tool returns `needs_clarification`, it presents the exact available choices via `get_user_choice` without guessing. Upon user reply, it re-queries with the selected incident type.
   2. **`loop_control_agent`**: Evaluates the state and triggers `exit_loop` when a definitive record or not-found status is reached.
+
+### 5. Relief Lookup Workflow
+- **File**: `disaster_assistant/relief_workflow.py`
+- **Agent**: `relief_lookup_workflow` (`SequentialAgent`)
+- **When Triggered**: When the user asks for relief points, temporary shelters, information points, relief supplies, or first-aid support without an explicit incident status query.
+- **Behavior**: Calls `lookup_relief_point`, disambiguates multiple relief types via `get_user_choice`, and attaches `lookup_safety_guidance` (`SG-006`).
 
 ---
 
@@ -181,11 +194,14 @@ disaster_recovery_project/
 │   ├── __init__.py                  # Exposes the root agent
 │   ├── .env                         # API key & configuration
 │   ├── .adk/                        # ADK session database (session.db)
+│   ├── config.py                    # Shared model & dataset configuration
+│   ├── localization.py              # Area aliases, Sinhala/Tamil & word-boundary matching
 │   ├── agent.py                     # Root coordinator agent definition
 │   ├── disaster_tools.py            # CSV parsing & deterministic tool definitions
 │   ├── sequential_workflow.py       # Sequential incident workflow
-│   ├── parallel_workflow.py         # Parallel incident + relief workflow
+│   ├── parallel_workflow.py         # Parallel incident + relief workflow with synthesizer
 │   ├── loop_workflow.py             # Disambiguation loop workflow
+│   ├── relief_workflow.py           # Relief-only lookup workflow
 │   └── data_pack/                   # Grounded disaster records dataset
 │       ├── incident_status.csv      # Recorded incidents
 │       ├── issue_rules.csv          # Classification rules
@@ -193,6 +209,12 @@ disaster_recovery_project/
 │       ├── safety_guidance.csv      # Safety & avoidance guidance
 │       ├── knowledge_base.md        # Dataset constraints & definitions
 │       └── source_register.md       # Data provenance registry
+├── tests/                           # Automated unit test suite
+│   ├── test_data_pack.py            # Data pack schema & provenance checks
+│   ├── test_localization.py         # Localization, alias & negation checks
+│   ├── test_disaster_tools.py       # Tool lookup & classification checks
+│   ├── test_routing.py              # Deterministic routing & edge-case checks
+│   └── test_workflows.py            # Agent & workflow wiring checks
 ├── .gitignore                       # Git ignore configuration
 ├── requirements.txt                 # Project dependencies
 └── README.md                        # Documentation
@@ -261,6 +283,12 @@ Open your browser and navigate to the printed local URL (typically `http://127.0
 Run a one-shot query directly from the command line:
 ```bash
 adk run disaster_assistant "What is the recorded flood status in Colombo?"
+```
+
+### 4. Running Automated Tests
+Run the unit test suite using Python's built-in `unittest` runner:
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ---
