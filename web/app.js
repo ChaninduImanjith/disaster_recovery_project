@@ -5,6 +5,8 @@
   const incidentsList = document.getElementById("incidentsList");
   const contactsBody = document.getElementById("contactsBody");
   const locateBtn = document.getElementById("locateBtn");
+  const weatherStrip = document.getElementById("weatherStrip");
+  const weatherSourceLabel = document.getElementById("weatherSourceLabel");
   const nearestResults = document.getElementById("nearestResults");
   const nearestList = document.getElementById("nearestList");
   const chatForm = document.getElementById("chatForm");
@@ -39,12 +41,39 @@
     document.getElementById("datasetStatusPill").textContent =
       `${data.data_status} • ${data.effective_date}`;
 
-    data.supported_areas.forEach((area) => {
-      const opt = document.createElement("option");
-      opt.value = area;
-      opt.textContent = area;
-      areaFilter.appendChild(opt);
-    });
+    if (areaFilter.options.length === 1) {
+      data.supported_areas.forEach((area) => {
+        const opt = document.createElement("option");
+        opt.value = area;
+        opt.textContent = area;
+        areaFilter.appendChild(opt);
+      });
+    }
+  }
+
+  async function loadWeather() {
+    if (!weatherStrip) return;
+    try {
+      const res = await fetch("/api/live-weather");
+      const data = await res.json();
+      weatherSourceLabel.textContent =
+        data.status === "live"
+          ? "Live Open-Meteo precipitation & temperature feed (5-min cache)"
+          : "Offline fallback — live weather feed unreachable";
+      weatherStrip.innerHTML = data.districts
+        .map((d) => {
+          const tempText = d.temperature_c !== null ? `${d.temperature_c}°C` : "--";
+          const rainText = d.precipitation_mm !== null ? `${d.precipitation_mm} mm` : "--";
+          return `
+            <div class="weather-chip ${escapeHtml(d.risk_level)}">
+              <strong>${escapeHtml(d.area)}</strong>
+              <span>Rain: ${escapeHtml(rainText)} • ${escapeHtml(tempText)}</span>
+            </div>`;
+        })
+        .join("");
+    } catch {
+      weatherSourceLabel.textContent = "Weather telemetry unavailable";
+    }
   }
 
   async function loadIncidents() {
@@ -200,5 +229,12 @@
   loadOverview();
   loadIncidents();
   loadContacts();
+  loadWeather();
   initMap();
+
+  setInterval(() => {
+    loadOverview();
+    loadIncidents();
+    loadWeather();
+  }, 30000);
 })();

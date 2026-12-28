@@ -143,6 +143,39 @@ body {
   gap: 1rem;
 }
 
+.weather-panel {
+  grid-column: 1 / -1;
+}
+
+.weather-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.65rem;
+}
+
+.weather-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.weather-chip.high_rain_alert {
+  border-left: 4px solid var(--critical);
+}
+
+.weather-chip.elevated {
+  border-left: 4px solid var(--urgent);
+}
+
+.weather-chip.normal {
+  border-left: 4px solid var(--normal);
+}
+
 .kpi-card {
   background: var(--surface);
   border: 1px solid var(--border);

@@ -10,4 +10,5 @@ services:
         required: false
     environment:
       DISASTER_LOG_LEVEL: INFO
+      DISASTER_DATA_BACKEND: sqlite
     restart: unless-stopped
