@@ -1,14 +1,15 @@
 """FastAPI backend and static dashboard server for Sri Lanka Disaster Recovery Assistant."""
 
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from disaster_assistant.config import SUPPORTED_AREAS
-from disaster_assistant.data_provider import get_active_provider
+from disaster_assistant.data_provider import get_active_provider, set_active_provider
 from disaster_assistant.disaster_tools import (
     classify_issue,
     find_nearest_relief_point,
@@ -18,6 +19,7 @@ from disaster_assistant.disaster_tools import (
     lookup_safety_guidance,
     route_request,
 )
+from disaster_assistant.live_weather import fetch_live_weather
 from disaster_assistant.localization import (
     AREA_ALIASES,
     expand_localized_terms,
@@ -25,11 +27,22 @@ from disaster_assistant.localization import (
     normalize_token,
 )
 from disaster_assistant.logging_config import get_logger
+from disaster_assistant.sqlite_provider import SqliteDataProvider
 
-from .schemas import ChatRequest, ChatResponse
+from .schemas import (
+    ChatRequest,
+    ChatResponse,
+    IncidentUpsertRequest,
+    ReliefStatusUpdateRequest,
+)
 
 logger = get_logger(__name__)
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "disaster_assistant" / ".adk" / "live_disaster.db"
+
+if os.getenv("DISASTER_DATA_BACKEND", "csv").lower() == "sqlite":
+    db_path = Path(os.getenv("DISASTER_DB_PATH", str(DEFAULT_DB_PATH)))
+    set_active_provider(SqliteDataProvider(db_path=db_path))
 
 app = FastAPI(
     title="Sri Lanka Disaster Recovery Assistant API",
@@ -43,9 +56,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["*"],
 )
+
+
+def _require_admin_key(x_admin_key: str | None) -> None:
+    expected = os.getenv("DISASTER_ADMIN_KEY", "dev-eoc-key")
+    if not x_admin_key or x_admin_key != expected:
+        raise HTTPException(status_code=401, detail="Invalid or missing X-Admin-Key header.")
 
 
 def _extract_area_from_text(text: str) -> str:
@@ -87,6 +106,7 @@ def get_overview() -> dict:
     critical_count = sum(1 for row in incidents if row.get("priority") == "critical")
     urgent_count = sum(1 for row in incidents if row.get("priority") == "urgent")
 
+    has_live = any(row.get("data_status") == "LIVE-RECORD" for row in incidents + relief_points)
     return {
         "total_incidents": len(incidents),
         "critical_incidents": critical_count,
@@ -94,8 +114,8 @@ def get_overview() -> dict:
         "total_relief_points": len(relief_points),
         "total_emergency_contacts": len(contacts),
         "supported_areas": list(SUPPORTED_AREAS),
-        "effective_date": incidents[0]["effective_date"] if incidents else "2026-08-19",
-        "data_status": "SUPPLIED-RECORD",
+        "effective_date": incidents[-1]["effective_date"] if incidents else "2026-08-19",
+        "data_status": "LIVE-FEED" if has_live else "SUPPLIED-RECORD",
     }
 
 
@@ -119,6 +139,56 @@ def list_incidents(
     return {"count": len(records), "records": records}
 
 
+@app.get("/api/live-weather")
+def get_live_weather() -> dict:
+    """Return live Open-Meteo rainfall and temperature across all 9 districts."""
+    return fetch_live_weather()
+
+
+@app.post("/api/incidents", status_code=201)
+def upsert_live_incident(
+    payload: IncidentUpsertRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to report or update a live incident record."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.upsert_incident(
+        incident_id=payload.incident_id,
+        area=payload.area,
+        incident_type=payload.incident_type,
+        status=payload.status,
+        priority=payload.priority,
+        summary=payload.summary,
+    )
+    return {"status": "saved", "record": record}
+
+
+@app.patch("/api/relief-points/{relief_id}")
+def update_relief_status(
+    relief_id: str,
+    payload: ReliefStatusUpdateRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to update shelter operational status."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.update_relief_point_status(relief_id, payload.recorded_status)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Relief point '{relief_id}' not found.")
+    return {"status": "updated", "record": record}
+
+
 @app.get("/api/relief-points")
 def list_relief_points(
     area: str = Query(default="", description="District name filter"),
@@ -133,6 +203,56 @@ def list_relief_points(
         target_type = normalize_token(assistance_type)
         records = [r for r in records if normalize_token(r["assistance_type"]) == target_type]
     return {"count": len(records), "records": records}
+
+
+@app.get("/api/live-weather")
+def get_live_weather() -> dict:
+    """Return live Open-Meteo rainfall and temperature across all 9 districts."""
+    return fetch_live_weather()
+
+
+@app.post("/api/incidents", status_code=201)
+def upsert_live_incident(
+    payload: IncidentUpsertRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to report or update a live incident record."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.upsert_incident(
+        incident_id=payload.incident_id,
+        area=payload.area,
+        incident_type=payload.incident_type,
+        status=payload.status,
+        priority=payload.priority,
+        summary=payload.summary,
+    )
+    return {"status": "saved", "record": record}
+
+
+@app.patch("/api/relief-points/{relief_id}")
+def update_relief_status(
+    relief_id: str,
+    payload: ReliefStatusUpdateRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to update shelter operational status."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.update_relief_point_status(relief_id, payload.recorded_status)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Relief point '{relief_id}' not found.")
+    return {"status": "updated", "record": record}
 
 
 @app.get("/api/relief-points/nearest")
@@ -180,6 +300,56 @@ def get_safety_guidance(
         t_prio = normalize_token(priority)
         records = [r for r in records if normalize_token(r["priority"]) == t_prio]
     return {"count": len(records), "records": records}
+
+
+@app.get("/api/live-weather")
+def get_live_weather() -> dict:
+    """Return live Open-Meteo rainfall and temperature across all 9 districts."""
+    return fetch_live_weather()
+
+
+@app.post("/api/incidents", status_code=201)
+def upsert_live_incident(
+    payload: IncidentUpsertRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to report or update a live incident record."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.upsert_incident(
+        incident_id=payload.incident_id,
+        area=payload.area,
+        incident_type=payload.incident_type,
+        status=payload.status,
+        priority=payload.priority,
+        summary=payload.summary,
+    )
+    return {"status": "saved", "record": record}
+
+
+@app.patch("/api/relief-points/{relief_id}")
+def update_relief_status(
+    relief_id: str,
+    payload: ReliefStatusUpdateRequest,
+    x_admin_key: str | None = Header(default=None),
+) -> dict:
+    """Operator endpoint to update shelter operational status."""
+    _require_admin_key(x_admin_key)
+    provider = get_active_provider()
+    if not isinstance(provider, SqliteDataProvider):
+        raise HTTPException(
+            status_code=503,
+            detail="Live writes require DISASTER_DATA_BACKEND=sqlite.",
+        )
+    record = provider.update_relief_point_status(relief_id, payload.recorded_status)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Relief point '{relief_id}' not found.")
+    return {"status": "updated", "record": record}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

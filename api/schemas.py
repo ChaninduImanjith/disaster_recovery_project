@@ -20,3 +20,16 @@ class ChatResponse(BaseModel):
     safety_guidance: list[dict[str, Any]] = Field(default_factory=list)
     emergency_contacts: list[dict[str, Any]] = Field(default_factory=list)
     provenance: list[str] = Field(default_factory=list)
+
+
+class IncidentUpsertRequest(BaseModel):
+    incident_id: str = Field(..., min_length=3, max_length=32)
+    area: str = Field(..., min_length=2, max_length=64)
+    incident_type: str = Field(..., min_length=3, max_length=32)
+    status: str = Field(..., min_length=2, max_length=64)
+    priority: str = Field(..., pattern="^(critical|urgent|high|normal)$")
+    summary: str = Field(..., min_length=5, max_length=500)
+
+
+class ReliefStatusUpdateRequest(BaseModel):
+    recorded_status: str = Field(..., pattern="^(listed|open|near_capacity|full|closed)$")
